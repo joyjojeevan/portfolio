@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>JOJEEVAN.exe // Game Developer</title>
+<meta name="description" content="Puvanayokeswaran Jojeevan — Unity Game Developer Portfolio. AR, AI, Multiplayer, Mobile." />
+
+<!-- Favicons -->
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<!-- SVG Favicon (Immediate fallback: Play button) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='10' y='10' width='80' height='80' rx='10' ry='10' fill='%230a0c14' stroke='%2300f0ff' stroke-width='4'/><polygon points='40,30 70,50 40,70' fill='%23b6ff3c'/></svg>">
+
+<!-- Fonts: distinctive pairing -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&family=Press+Start+2P&family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+
+<style>
+/* ======= ROOT & RESET ======= */
+:root{
+  --bg-0: #05060b;
+  --bg-1: #0a0c14;
+  --bg-2: #11141f;
+  --ink: #e8f4ff;
+  --ink-dim: #8aa0b8;
+  --cyan: #00f0ff;
+  --cyan-soft: #4dffff;
+  --magenta: #ff2bd6;
+  --magenta-soft: #ff7ae3;
+  --amber: #ffb800;
+  --lime: #b6ff3c;
+  --red: #ff3b5c;
+  --grid-line: rgba(0, 240, 255, 0.06);
+  --grid-line-strong: rgba(0, 240, 255, 0.18);
+  --shadow-cyan: 0 0 40px rgba(0,240,255,.35);
+  --shadow-magenta: 0 0 40px rgba(255,43,214,.35);
+  --font-display: 'Orbitron', sans-serif;
+  --font-pixel: 'Press Start 2P', monospace;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-terminal: 'VT323', monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg-0);color:var(--ink);font-family:var(--font-mono);overflow-x:hidden;scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 20% 0%, rgba(255,43,214,.08), transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(0,240,255,.08), transparent 50%),
+    var(--bg-0);
+  min-height:100vh;
+  position:relative;
+}
+/* Scanline overlay */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:1000;
+  background: repeating-linear-gradient(
+    0deg, rgba(0,0,0,.15) 0px, rgba(0,0,0,.15) 1px,
+    transparent 1px, transparent 3px
+  );
+  mix-blend-mode:multiply;opacity:.4;
+}
+/* CRT vignette */
+body::after{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:999;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.6) 100%);
+}
+::selection{background:var(--magenta);color:var(--bg-0)}
+
+/* ======= BOOT SCREEN ======= */
+#boot{
+  position:fixed;inset:0;z-index:9999;background:var(--bg-0);
+  display:flex;flex-direction:column;justify-content:center;align-items:center;
+  font-family:var(--font-terminal);font-size:22px;color:var(--lime);
+  padding:20px;transition:opacity .8s ease, visibility .8s;
+}
+#boot.done{opacity:0;visibility:hidden;pointer-events:none}
+.boot-inner{max-width:720px;width:100%;font-size:18px;line-height:1.6}
+.boot-inner .line{opacity:0;animation:bootLine .1s forwards}
+.boot-inner .ok{color:var(--lime)}
+.boot-inner .warn{color:var(--amber)}
+.boot-inner .crit{color:var(--magenta)}
+.boot-bar{margin-top:18px;height:10px;border:1px solid var(--lime);position:relative;overflow:hidden}
+.boot-bar::after{
+  content:"";position:absolute;top:0;left:0;height:100%;width:0;
+  background:linear-gradient(90deg,var(--lime),var(--cyan));
+  animation:bootFill 2.4s ease-out forwards .8s;
+}
+.boot-cursor::after{content:"▮";animation:blink .9s steps(1) infinite;margin-left:4px}
+@keyframes blink{50%{opacity:0}}
+@keyframes bootLine{to{opacity:1}}
+@keyframes bootFill{to{width:100%}}
+
+/* ======= GLOBAL DECOR ======= */
+.grid-bg{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 90%);
+}
+.noise{
+  position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.04;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+main{position:relative;z-index:2}
+
+/* ======= NAV / HUD ======= */
+.hud{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  display:flex;justify-content:space-between;align-items:center;
+  padding:18px 32px;
+  background:linear-gradient(180deg, rgba(5,6,11,.92), rgba(5,6,11,0));
+  backdrop-filter: blur(6px);
+}
+.hud-logo{font-family:var(--font-display);font-weight:900;letter-spacing:.15em;font-size:14px;color:var(--cyan);display:flex;align-items:center;gap:10px}
+.hud-logo .dot{width:8px;height:8px;background:var(--lime);border-radius:50%;box-shadow:0 0 12px var(--lime);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 22px var(--lime);transform:scale(1.2)}}
+.hud-nav{display:flex;gap:6px;font-family:var(--font-mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.hud-nav a{
+  color:var(--ink-dim);text-decoration:none;padding:8px 14px;
+  border:1px solid transparent;transition:all .2s;
+  position:relative;
+}
+.hud-nav a:hover{color:var(--cyan);border-color:var(--cyan);box-shadow:inset 0 0 10px rgba(0,240,255,.2)}
+.hud-nav a::before{content:"[ ";opacity:0;transition:opacity .2s}
+.hud-nav a::after{content:" ]";opacity:0;transition:opacity .2s}
+.hud-nav a:hover::before,.hud-nav a:hover::after{opacity:1}
+.hud-status{font-family:var(--font-terminal);font-size:18px;color:var(--lime);display:flex;align-items:center;gap:8px}
+.hud-status .blink{animation:blink 1s steps(1) infinite}
+
+/* ======= HERO ======= */
+.hero{
+  min-height:100vh;display:grid;grid-template-columns:1.2fr .8fr;gap:40px;
+  align-items:center;padding:120px 60px 60px;position:relative;
+}
+.hero-left{position:relative}
+.hero-tag{
+  font-family:var(--font-pixel);font-size:10px;color:var(--magenta);
+  margin-bottom:24px;letter-spacing:.1em;
+  display:inline-block;padding:8px 14px;border:1px solid var(--magenta);
+  background:rgba(255,43,214,.06);
+}
+.hero h1{
+  font-family:var(--font-display);font-weight:900;
+  font-size:clamp(48px, 8vw, 120px);
+  line-height:.9;letter-spacing:-.02em;
+  color:var(--ink);
+  text-shadow: 3px 0 var(--magenta), -3px 0 var(--cyan);
+  animation:glitchText 8s infinite;
+}
+.hero h1 .accent{display:block;color:var(--cyan);text-shadow:none;font-size:.7em;margin-top:6px}
+@keyframes glitchText{
+  0%, 92%, 100%{text-shadow:3px 0 var(--magenta), -3px 0 var(--cyan)}
+  93%{text-shadow:-3px 0 var(--magenta), 3px 0 var(--cyan); transform:translateX(2px)}
+  94%{text-shadow:3px 2px var(--magenta), -3px -2px var(--cyan); transform:translateX(-2px)}
+  95%{text-shadow:3px 0 var(--magenta), -3px 0 var(--cyan); transform:translateX(0)}
+}
+.hero-sub{
+  font-family:var(--font-terminal);font-size:28px;color:var(--lime);margin-top:24px;
+  letter-spacing:.04em;
+}
+.hero-sub::before{content:"> ";color:var(--cyan)}
+.hero-sub::after{content:"▮";margin-left:6px;animation:blink 1s steps(1) infinite;color:var(--cyan)}
+.hero-meta{
+  margin-top:36px;display:grid;grid-template-columns:repeat(3, auto);gap:24px;
+  font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+}
+.hero-meta .item{display:flex;flex-direction:column;gap:4px}
+.hero-meta .item .label{color:var(--ink-dim);font-size:10px}
+.hero-meta .item .val{color:var(--cyan);font-family:var(--font-display);font-weight:700;font-size:14px}
+.hero-cta{margin-top:40px;display:flex;gap:14px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:14px 22px;font-family:var(--font-mono);font-size:11px;
+  letter-spacing:.18em;text-transform:uppercase;text-decoration:none;
+  border:1px solid var(--cyan);color:var(--cyan);background:rgba(0,240,255,.05);
+  position:relative;overflow:hidden;cursor:pointer;
+  transition:all .2s;
+}
+.btn::before{
+  content:"";position:absolute;inset:0;background:var(--cyan);
+  transform:translateX(-101%);transition:transform .3s;z-index:-1;
+}
+.btn:hover{color:var(--bg-0);box-shadow:var(--shadow-cyan)}
+.btn:hover::before{transform:translateX(0)}
+.btn.magenta{border-color:var(--magenta);color:var(--magenta);background:rgba(255,43,214,.05)}
+.btn.magenta::before{background:var(--magenta)}
+.btn.magenta:hover{box-shadow:var(--shadow-magenta)}
+
+/* PLAYER CARD */
+.player-card{
+  position:relative;padding:24px;border:1px solid var(--cyan);
+  background:linear-gradient(135deg, rgba(0,240,255,.05), rgba(255,43,214,.05));
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 30px), calc(100% - 30px) 100%, 0 100%);
+  animation: floatCard 6s ease-in-out infinite;
+}
+@keyframes floatCard{50%{transform:translateY(-12px)}}
+.player-card::before{
+  content:"PLAYER_01";position:absolute;top:-9px;left:24px;
+  background:var(--bg-0);padding:0 12px;
+  font-family:var(--font-pixel);font-size:9px;color:var(--cyan);letter-spacing:.1em;
+}
+.player-frame{
+  position:relative;width:100%;aspect-ratio:1;overflow:hidden;
+  border:1px solid var(--cyan-soft);
+  background: linear-gradient(135deg, #0a0c14, #11141f);
+}
+.player-frame img{width:100%;height:100%;object-fit:cover;filter:contrast(1.1) saturate(1.1)}
+.player-frame::after{
+  content:"";position:absolute;inset:0;
+  background: linear-gradient(135deg, transparent 60%, rgba(0,240,255,.15));
+  mix-blend-mode:screen;pointer-events:none;
+}
+.player-corners span{
+  position:absolute;width:18px;height:18px;border:2px solid var(--cyan);
+}
+.player-corners span:nth-child(1){top:-1px;left:-1px;border-right:none;border-bottom:none}
+.player-corners span:nth-child(2){top:-1px;right:-1px;border-left:none;border-bottom:none}
+.player-corners span:nth-child(3){bottom:-1px;left:-1px;border-right:none;border-top:none}
+.player-corners span:nth-child(4){bottom:-1px;right:-1px;border-left:none;border-top:none}
+.player-stats{margin-top:18px;display:grid;gap:8px;font-family:var(--font-mono);font-size:11px}
+.player-stats .row{display:flex;justify-content:space-between;border-bottom:1px dashed rgba(0,240,255,.2);padding-bottom:6px}
+.player-stats .row .k{color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em}
+.player-stats .row .v{color:var(--lime)}
+
+/* ======= SECTION ======= */
+section{padding:120px 60px;position:relative}
+.section-head{display:flex;align-items:baseline;gap:20px;margin-bottom:60px;border-bottom:1px solid rgba(0,240,255,.2);padding-bottom:18px}
+.section-head .num{font-family:var(--font-pixel);font-size:14px;color:var(--magenta)}
+.section-head h2{font-family:var(--font-display);font-weight:900;font-size:clamp(28px,4vw,52px);letter-spacing:.02em;color:var(--ink)}
+.section-head .tag{margin-left:auto;font-family:var(--font-terminal);font-size:18px;color:var(--lime)}
+
+/* ======= ABOUT ======= */
+.about-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:60px;align-items:start}
+.about-text{font-family:var(--font-mono);font-size:15px;line-height:1.8;color:var(--ink-dim)}
+.about-text p{margin-bottom:20px}
+.about-text strong{color:var(--cyan);font-weight:500}
+.about-text em{color:var(--magenta);font-style:normal}
+.terminal-window{
+  border:1px solid var(--cyan);background:rgba(0,0,0,.6);
+  font-family:var(--font-terminal);
+}
+.terminal-bar{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:rgba(0,240,255,.08);border-bottom:1px solid var(--cyan);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;color:var(--cyan);
+  text-transform:uppercase;
+}
+.terminal-bar .dots{display:flex;gap:5px;margin-right:auto}
+.terminal-bar .dots span{width:10px;height:10px;border-radius:50%}
+.terminal-bar .dots span:nth-child(1){background:var(--red)}
+.terminal-bar .dots span:nth-child(2){background:var(--amber)}
+.terminal-bar .dots span:nth-child(3){background:var(--lime)}
+.terminal-body{padding:18px 16px;font-size:18px;line-height:1.5;color:var(--lime);min-height:280px}
+.terminal-body .cmd{color:var(--cyan)}
+.terminal-body .out{color:var(--ink)}
+.terminal-body .ok{color:var(--lime)}
+.terminal-body .key{color:var(--magenta)}
+
+/* ======= SKILLS ======= */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:30px}
+.skill-cat{
+  border:1px solid rgba(0,240,255,.25);background:rgba(0,240,255,.02);
+  padding:24px;position:relative;
+}
+.skill-cat::before{
+  content:"";position:absolute;top:0;left:0;width:30px;height:30px;
+  border-top:2px solid var(--magenta);border-left:2px solid var(--magenta);
+}
+.skill-cat::after{
+  content:"";position:absolute;bottom:0;right:0;width:30px;height:30px;
+  border-bottom:2px solid var(--cyan);border-right:2px solid var(--cyan);
+}
+.skill-cat h3{
+  font-family:var(--font-display);font-size:14px;letter-spacing:.15em;
+  color:var(--cyan);text-transform:uppercase;margin-bottom:20px;
+  display:flex;align-items:center;gap:10px;
+}
+.skill-cat h3::before{content:"▸";color:var(--magenta)}
+.skill-item{margin-bottom:14px}
+.skill-item .top{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:12px;margin-bottom:6px}
+.skill-item .top .name{color:var(--ink)}
+.skill-item .top .lvl{color:var(--lime);font-family:var(--font-terminal);font-size:16px}
+.skill-bar{
+  height:8px;background:rgba(0,240,255,.08);border:1px solid rgba(0,240,255,.2);
+  position:relative;overflow:hidden;
+}
+.skill-bar::after{
+  content:"";position:absolute;top:0;left:0;height:100%;width:0;
+  background:linear-gradient(90deg, var(--cyan), var(--magenta));
+  box-shadow:0 0 12px var(--cyan);
+  animation: fillBar 1.4s ease-out forwards;
+}
+.skill-bar.l95::after{--w:95%}
+.skill-bar.l90::after{--w:90%}
+.skill-bar.l85::after{--w:85%}
+.skill-bar.l80::after{--w:80%}
+.skill-bar.l75::after{--w:75%}
+.skill-bar.l70::after{--w:70%}
+.skill-bar.l65::after{--w:65%}
+.skill-bar.l60::after{--w:60%}
+.skill-bar.l55::after{--w:55%}
+.skill-bar.l50::after{--w:50%}
+@keyframes fillBar{to{width:var(--w, 80%)}}
+.skill-bar.in-view::after{animation-play-state:running}
+
+/* ======= EXPERIENCE / TIMELINE ======= */
+.timeline{position:relative;padding-left:40px}
+.timeline::before{
+  content:"";position:absolute;top:0;bottom:0;left:8px;width:2px;
+  background:linear-gradient(180deg,var(--cyan),var(--magenta));
+}
+.tl-item{position:relative;margin-bottom:50px}
+.tl-item::before{
+  content:"";position:absolute;left:-38px;top:6px;width:18px;height:18px;
+  border:2px solid var(--cyan);background:var(--bg-0);
+  transform:rotate(45deg);
+  box-shadow:0 0 16px var(--cyan);
+}
+.tl-meta{font-family:var(--font-pixel);font-size:9px;color:var(--magenta);letter-spacing:.1em;margin-bottom:8px}
+.tl-item h3{font-family:var(--font-display);font-size:20px;color:var(--ink);margin-bottom:4px;font-weight:700}
+.tl-item .org{font-family:var(--font-mono);font-size:13px;color:var(--cyan);margin-bottom:14px}
+.tl-item ul{list-style:none;padding:0;display:grid;gap:10px}
+.tl-item li{
+  font-family:var(--font-mono);font-size:13px;color:var(--ink-dim);line-height:1.6;
+  padding-left:22px;position:relative;
+}
+.tl-item li::before{
+  content:"▸";position:absolute;left:0;color:var(--lime);
+}
+.tl-item li b{color:var(--ink);font-weight:500}
+
+/* ======= LEVEL SELECT / PROJECTS ======= */
+.level-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:24px}
+.level-card{
+  position:relative;border:1px solid rgba(0,240,255,.3);
+  background:linear-gradient(180deg, rgba(0,240,255,.04), rgba(255,43,214,.04));
+  padding:24px;cursor:pointer;overflow:hidden;
+  transition:all .3s cubic-bezier(.2,.8,.2,1);
+}
+.level-card:hover{border-color:var(--cyan);transform:translateY(-6px);box-shadow:var(--shadow-cyan)}
+.level-card::before{
+  content:"";position:absolute;inset:0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(0,240,255,.12), transparent 50%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.level-card:hover::before{opacity:1}
+.lvl-no{
+  font-family:var(--font-pixel);font-size:10px;color:var(--magenta);
+  letter-spacing:.1em;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;
+}
+.lvl-no .badge{
+  padding:4px 8px;background:rgba(255,43,214,.15);border:1px solid var(--magenta);
+  font-size:8px;color:var(--magenta);
+}
+.lvl-art{
+  height:140px;margin-bottom:18px;position:relative;overflow:hidden;
+  background: var(--bg-1);border:1px solid rgba(0,240,255,.15);
+  display:flex;align-items:center;justify-content:center;
+}
+.lvl-art svg{width:80%;height:80%}
+.lvl-art .scan{
+  position:absolute;top:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--cyan),transparent);
+  animation:scanline 3s linear infinite;
+}
+@keyframes scanline{
+  0%{transform:translateY(0)}
+  100%{transform:translateY(140px)}
+}
+.level-card h3{font-family:var(--font-display);font-size:18px;color:var(--ink);margin-bottom:10px;letter-spacing:.02em}
+.level-card p{font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);line-height:1.6;margin-bottom:16px;min-height:60px}
+.lvl-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.lvl-tags span{
+  font-family:var(--font-mono);font-size:10px;color:var(--cyan);
+  padding:3px 8px;border:1px solid rgba(0,240,255,.3);
+  background:rgba(0,240,255,.05);letter-spacing:.05em;
+}
+.lvl-foot{display:flex;justify-content:space-between;align-items:center;font-family:var(--font-mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+.lvl-foot .year{color:var(--ink-dim)}
+.lvl-foot .play{color:var(--lime)}
+.repo-link{
+  color:var(--lime);text-decoration:none;
+  padding:6px 12px;border:1px solid var(--lime);
+  background:rgba(182,255,60,.05);
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;
+  transition:all .2s;display:inline-flex;align-items:center;gap:6px;
+  position:relative;z-index:5;
+}
+.repo-link:hover{background:var(--lime);color:var(--bg-0);box-shadow:0 0 16px rgba(182,255,60,.5)}
+
+/* ======= VIDEO PLAY OVERLAY ======= */
+.lvl-art.has-video{cursor:pointer}
+.lvl-art .play-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(5,6,11,.5);opacity:0;transition:opacity .3s;z-index:3;
+}
+.lvl-art:hover .play-overlay{opacity:1}
+.play-btn{
+  width:60px;height:60px;border:2px solid var(--cyan);
+  background:rgba(0,240,255,.15);backdrop-filter:blur(4px);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;animation:pulseRing 2s ease-out infinite;
+  transform:rotate(45deg);
+}
+.play-btn::before{
+  content:"";width:0;height:0;
+  border-left:14px solid var(--cyan);
+  border-top:9px solid transparent;border-bottom:9px solid transparent;
+  margin-left:4px;transform:rotate(-45deg);
+}
+@keyframes pulseRing{
+  0%{box-shadow:0 0 0 0 rgba(0,240,255,.6)}
+  100%{box-shadow:0 0 0 20px rgba(0,240,255,0)}
+}
+.video-badge{
+  position:absolute;top:8px;right:8px;z-index:2;
+  font-family:var(--font-pixel);font-size:8px;color:var(--lime);
+  padding:4px 8px;background:rgba(5,6,11,.85);border:1px solid var(--lime);
+  letter-spacing:.1em;display:flex;align-items:center;gap:5px;
+}
+.video-badge::before{
+  content:"";width:6px;height:6px;background:var(--red);border-radius:50%;
+  animation:blink 1.2s steps(1) infinite;box-shadow:0 0 8px var(--red);
+}
+
+/* ======= VIDEO MODAL ======= */
+.video-modal{
+  position:fixed;inset:0;z-index:10000;
+  background:rgba(5,6,11,.95);backdrop-filter:blur(10px);
+  display:none;align-items:center;justify-content:center;
+  padding:40px 20px;
+}
+.video-modal.open{display:flex;animation:fadeIn .25s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.video-modal-content{
+  position:relative;width:100%;max-width:1100px;
+  border:1px solid var(--cyan);background:var(--bg-1);
+  box-shadow:0 0 60px rgba(0,240,255,.4);
+  animation:scaleIn .4s cubic-bezier(.2,.8,.2,1);
+}
+@keyframes scaleIn{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.video-modal-bar{
+  display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:rgba(0,240,255,.08);border-bottom:1px solid var(--cyan);
+  font-family:var(--font-mono);font-size:11px;letter-spacing:.1em;
+  color:var(--cyan);text-transform:uppercase;
+}
+.video-modal-bar .dots{display:flex;gap:5px;margin-right:8px}
+.video-modal-bar .dots span{width:10px;height:10px;border-radius:50%}
+.video-modal-bar .dots span:nth-child(1){background:var(--red);cursor:pointer}
+.video-modal-bar .dots span:nth-child(2){background:var(--amber)}
+.video-modal-bar .dots span:nth-child(3){background:var(--lime)}
+.video-modal-bar .title{flex:1}
+.video-modal-bar .live{color:var(--lime);font-family:var(--font-terminal);font-size:16px;letter-spacing:.05em}
+.video-modal-bar .live::before{content:"● ";color:var(--red);animation:blink 1s steps(1) infinite}
+.video-modal-close{
+  background:none;border:1px solid var(--magenta);color:var(--magenta);
+  padding:4px 10px;font-family:var(--font-mono);font-size:11px;
+  cursor:pointer;letter-spacing:.1em;
+}
+.video-modal-close:hover{background:var(--magenta);color:var(--bg-0)}
+.video-modal-body{position:relative;background:#000;aspect-ratio:16/9;width:100%}
+.video-modal-body video{width:100%;height:100%;display:block;object-fit:contain}
+.video-modal-foot{
+  padding:14px 18px;font-family:var(--font-mono);font-size:12px;
+  color:var(--ink-dim);letter-spacing:.05em;border-top:1px solid rgba(0,240,255,.2);
+  display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;
+}
+.video-modal-foot .stack{display:flex;gap:8px;flex-wrap:wrap}
+.video-modal-foot .stack span{
+  color:var(--cyan);padding:3px 8px;border:1px solid rgba(0,240,255,.3);
+  background:rgba(0,240,255,.05);font-size:10px;
+}
+
+/* ======= ACHIEVEMENTS ======= */
+.ach-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px}
+.ach{
+  border:1px solid rgba(255,184,0,.3);background:rgba(255,184,0,.03);
+  padding:20px;display:flex;gap:16px;align-items:flex-start;
+  transition:all .2s;
+}
+.ach:hover{border-color:var(--amber);box-shadow:0 0 24px rgba(255,184,0,.2)}
+.ach-icon{
+  flex:0 0 50px;height:50px;border:2px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:900;color:var(--amber);
+  background:rgba(255,184,0,.06);font-size:20px;
+  transform:rotate(45deg);
+}
+.ach-icon span{transform:rotate(-45deg)}
+.ach-body h4{font-family:var(--font-display);font-size:13px;color:var(--amber);margin-bottom:6px;letter-spacing:.05em}
+.ach-body p{font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);line-height:1.6}
+
+/* ======= TICKER ======= */
+.ticker{
+  border-top:1px solid rgba(0,240,255,.2);border-bottom:1px solid rgba(0,240,255,.2);
+  background:rgba(0,240,255,.03);overflow:hidden;padding:18px 0;
+  white-space:nowrap;
+}
+.ticker-track{display:inline-flex;gap:60px;animation:ticker 30s linear infinite}
+.ticker span{font-family:var(--font-display);font-size:22px;color:var(--cyan-soft);letter-spacing:.15em;text-transform:uppercase}
+.ticker span::after{content:"◆";color:var(--magenta);margin-left:60px}
+@keyframes ticker{to{transform:translateX(-50%)}}
+
+/* ======= EDUCATION ======= */
+.edu-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.edu-card{
+  border:1px solid rgba(0,240,255,.25);padding:24px;
+  background:linear-gradient(135deg, rgba(0,240,255,.04), transparent);
+  position:relative;
+}
+.edu-card .yr{font-family:var(--font-pixel);font-size:10px;color:var(--lime);margin-bottom:10px}
+.edu-card h3{font-family:var(--font-display);font-size:18px;color:var(--ink);margin-bottom:8px}
+.edu-card .deg{font-family:var(--font-mono);font-size:13px;color:var(--cyan);margin-bottom:6px}
+.edu-card .loc{font-family:var(--font-mono);font-size:11px;color:var(--ink-dim);text-transform:uppercase;letter-spacing:.1em}
+.edu-card .score{
+  margin-top:14px;padding-top:14px;border-top:1px dashed rgba(0,240,255,.2);
+  font-family:var(--font-terminal);font-size:18px;color:var(--lime);
+}
+
+/* ======= CONTACT ======= */
+.contact-wrap{
+  border:1px solid var(--cyan);background:rgba(0,240,255,.03);
+  padding:50px;position:relative;text-align:center;
+  clip-path: polygon(20px 0, 100% 0, 100% calc(100% - 20px), calc(100% - 20px) 100%, 0 100%, 0 20px);
+}
+.contact-wrap h2{font-family:var(--font-display);font-size:clamp(32px,5vw,64px);font-weight:900;color:var(--ink);margin-bottom:14px;letter-spacing:.02em}
+.contact-wrap h2 .blink-cursor::after{content:"_";color:var(--magenta);animation:blink 1s steps(1) infinite}
+.contact-wrap p{font-family:var(--font-terminal);font-size:22px;color:var(--lime);margin-bottom:30px}
+.contact-links{display:flex;justify-content:center;flex-wrap:wrap;gap:14px;margin-bottom:30px}
+.contact-info{display:flex;justify-content:center;flex-wrap:wrap;gap:30px;font-family:var(--font-mono);font-size:12px;color:var(--ink-dim);letter-spacing:.05em}
+.contact-info a{color:var(--cyan);text-decoration:none;border-bottom:1px dashed var(--cyan)}
+.contact-info a:hover{color:var(--magenta);border-color:var(--magenta)}
+
+/* ======= FOOTER ======= */
+footer{padding:40px 60px;text-align:center;font-family:var(--font-mono);font-size:11px;color:var(--ink-dim);letter-spacing:.1em;text-transform:uppercase;border-top:1px solid rgba(0,240,255,.1)}
+footer .heart{color:var(--magenta);animation:pulse 1.5s infinite}
+
+/* ======= REVEAL ANIMATIONS ======= */
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .8s, transform .8s}
+.reveal.in-view{opacity:1;transform:translateY(0)}
+
+/* ======= RESPONSIVE ======= */
+@media(max-width:900px){
+  .hero{grid-template-columns:1fr;padding:100px 24px 60px;gap:30px}
+  section{padding:80px 24px}
+  .hud{padding:14px 18px}
+  .hud-nav{display:none}
+  .about-grid{grid-template-columns:1fr;gap:30px}
+  .edu-grid{grid-template-columns:1fr}
+  .hero-meta{grid-template-columns:1fr 1fr}
+  .contact-wrap{padding:30px 20px}
+  .hero h1{font-size:clamp(36px, 12vw, 72px)}
+  footer{padding:30px 20px}
+}
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <div class="boot-inner">
+    <div class="line" style="animation-delay:0s"><span class="ok">[ OK ]</span> Initializing JOJEEVAN.OS v3.10...</div>
+    <div class="line" style="animation-delay:.15s"><span class="ok">[ OK ]</span> Loading Unity runtime</div>
+    <div class="line" style="animation-delay:.30s"><span class="ok">[ OK ]</span> Mounting C# kernel modules</div>
+    <div class="line" style="animation-delay:.45s"><span class="warn">[ .. ]</span> Compiling shaders</div>
+    <div class="line" style="animation-delay:.65s"><span class="ok">[ OK ]</span> Photon network connected</div>
+    <div class="line" style="animation-delay:.85s"><span class="ok">[ OK ]</span> AR session initialized</div>
+    <div class="line" style="animation-delay:1.0s"><span class="ok">[ OK ]</span> Firebase auth established</div>
+    <div class="line" style="animation-delay:1.2s"><span class="crit">[ !! ]</span> Caffeine levels <span style="color:var(--lime)">NOMINAL</span></div>
+    <div class="line" style="animation-delay:1.5s"><span class="ok">[ OK ]</span> Loading player profile<span class="boot-cursor"></span></div>
+    <div class="boot-bar"></div>
+    <div class="line" style="animation-delay:2.8s;margin-top:18px;color:var(--cyan)">PRESS [ START ] TO CONTINUE...</div>
+  </div>
+</div>
+
+<!-- BACKGROUND LAYERS -->
+<div class="grid-bg"></div>
+<div class="noise"></div>
+
+<!-- HUD / NAV -->
+<header class="hud">
+  <div class="hud-logo"><span class="dot"></span> JOJEEVAN<span style="color:var(--magenta)">.exe</span></div>
+  <nav class="hud-nav">
+    <a href="#about">About</a>
+    <a href="#skills">Skills</a>
+    <a href="#xp">Experience</a>
+    <a href="#levels">Projects</a>
+    <a href="#edu">Education</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <div class="hud-status"><span style="color:var(--cyan)">⬢</span> ONLINE <span class="blink">▮</span></div>
+</header>
+
+<main>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">▸ PLAYER PROFILE LOADED</div>
+    <h1>
+      JOJEEVAN
+      <span class="accent">// GAME DEV</span>
+    </h1>
+    <div class="hero-sub">Crafting interactive worlds with Unity &amp; C#</div>
+    <div class="hero-meta">
+      <div class="item"><span class="label">CLASS</span><span class="val">Game Dev</span></div>
+      <div class="item"><span class="label">REGION</span><span class="val">Sri Lanka</span></div>
+      <div class="item"><span class="label">XP</span><span class="val">6 MO. PRO</span></div>
+    </div>
+    <div class="hero-cta">
+      <a href="#levels" class="btn">▶ View Projects</a>
+      <a href="#contact" class="btn magenta">◆ Contact</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="player-card">
+      <div class="player-frame">
+        <div class="player-corners"><span></span><span></span><span></span><span></span></div>
+        <img src="profile.jpg" alt="Jojeevan" />
+      </div>
+      <div class="player-stats">
+        <div class="row"><span class="k">Name</span><span class="v">P. Jojeevan</span></div>
+        <div class="row"><span class="k">Role</span><span class="v">Trainee Game Dev</span></div>
+        <div class="row"><span class="k">Studio</span><span class="v">Arimac / IMI Games</span></div>
+        <div class="row"><span class="k">Engine</span><span class="v">Unity • C#</span></div>
+        <div class="row"><span class="k">Languages</span><span class="v">EN • TA • SI</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TICKER -->
+<div class="ticker">
+  <div class="ticker-track">
+    <span>UNITY</span><span>C#</span><span>AR FOUNDATION</span><span>PHOTON PUN2</span><span>MINIMAX AI</span><span>A* PATHFINDING</span><span>FIREBASE</span><span>REACT</span><span>SPRING BOOT</span>
+    <span>UNITY</span><span>C#</span><span>AR FOUNDATION</span><span>PHOTON PUN2</span><span>MINIMAX AI</span><span>A* PATHFINDING</span><span>FIREBASE</span><span>REACT</span><span>SPRING BOOT</span>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-head reveal">
+    <span class="num">// 01</span>
+    <h2>PLAYER_INFO</h2>
+    <span class="tag">read_me.txt</span>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal">
+      <p>I'm <strong>Puvanayokeswaran Jojeevan</strong> — a Software Engineering undergraduate at the <em>University of Kelaniya</em> and a Unity game developer with 6 months of professional experience at <em>Arimac Lanka's IMI Games division</em>.</p>
+      <p>I specialise in <strong>2D and AR gameplay</strong>, <strong>game AI</strong> (Minimax, A* pathfinding), <strong>real-time multiplayer networking</strong> with Photon PUN2, and <strong>mobile SDK integration</strong>. I've shipped 7+ Unity projects ranging from unbeatable Tic-Tac-Toe AIs to AR ghost-hunting games with object pooling.</p>
+      <p>I love the puzzle of making polished, performant interactive experiences — figuring out how to make a build run smoothly on mobile, designing AI that feels fair but challenging, or solving the merge conflicts that come with shipping real production software.</p>
+      <p>Currently looking for <em>game development roles</em> where I can keep growing across mobile, AR, and immersive platforms.</p>
+    </div>
+    <div class="terminal-window reveal">
+      <div class="terminal-bar">
+        <div class="dots"><span></span><span></span><span></span></div>
+        <span>jojeevan@dev:~</span>
+      </div>
+      <div class="terminal-body">
+        <div><span class="cmd">$</span> whoami</div>
+        <div class="out">> jojeevan.gamedev</div>
+        <div><span class="cmd">$</span> cat current.status</div>
+        <div class="out">> <span class="ok">BUILDING_THINGS</span></div>
+        <div><span class="cmd">$</span> ls ./interests/</div>
+        <div class="out">> game_design/</div>
+        <div class="out">> ar_vr/</div>
+        <div class="out">> mobile_dev/</div>
+        <div class="out">> 3d_worlds/</div>
+        <div><span class="cmd">$</span> echo $MOTTO</div>
+        <div class="out">> "<span class="key">ship it, polish it, ship again</span>"</div>
+        <div><span class="cmd">$</span> _</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-head reveal">
+    <span class="num">// 02</span>
+    <h2>SKILL_TREE</h2>
+    <span class="tag">stat_sheet.dat</span>
+  </div>
+  <div class="skills-grid">
+    <div class="skill-cat reveal">
+      <h3>Game Dev</h3>
+      <div class="skill-item"><div class="top"><span class="name">Unity 2D / 3D</span><span class="lvl">LV.9</span></div><div class="skill-bar l90"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">C#</span><span class="lvl">LV.9</span></div><div class="skill-bar l90"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">AR Foundation</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Photon PUN2</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Game Physics &amp; Animation</span><span class="lvl">LV.7</span></div><div class="skill-bar l75"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Object Pooling</span><span class="lvl">LV.8</span></div><div class="skill-bar l85"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Unreal Engine</span><span class="lvl">LV.4</span></div><div class="skill-bar l50"></div></div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <h3>AI &amp; Algorithms</h3>
+      <div class="skill-item"><div class="top"><span class="name">Minimax</span><span class="lvl">LV.9</span></div><div class="skill-bar l90"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">A* Pathfinding</span><span class="lvl">LV.8</span></div><div class="skill-bar l85"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Unity NavMesh</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">State-Space Search</span><span class="lvl">LV.7</span></div><div class="skill-bar l75"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Decision Trees</span><span class="lvl">LV.7</span></div><div class="skill-bar l70"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">DSA Fundamentals</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <h3>Mobile &amp; Cloud</h3>
+      <div class="skill-item"><div class="top"><span class="name">Android / iOS Builds</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Firebase / Firestore</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Google / Facebook Auth</span><span class="lvl">LV.8</span></div><div class="skill-bar l80"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">OneSignal Push</span><span class="lvl">LV.7</span></div><div class="skill-bar l75"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">REST APIs / JSON</span><span class="lvl">LV.9</span></div><div class="skill-bar l90"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Gradle / Manifest</span><span class="lvl">LV.7</span></div><div class="skill-bar l70"></div></div>
+    </div>
+
+    <div class="skill-cat reveal">
+      <h3>Web Dev</h3>
+      <div class="skill-item"><div class="top"><span class="name">React / React Native</span><span class="lvl">LV.8</span></div><div class="skill-bar l85"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Angular</span><span class="lvl">LV.7</span></div><div class="skill-bar l75"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">Spring Boot / Java</span><span class="lvl">LV.7</span></div><div class="skill-bar l75"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">JavaScript / TS</span><span class="lvl">LV.8</span></div><div class="skill-bar l85"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">HTML5 / CSS3 / Tailwind</span><span class="lvl">LV.9</span></div><div class="skill-bar l90"></div></div>
+      <div class="skill-item"><div class="top"><span class="name">PHP</span><span class="lvl">LV.6</span></div><div class="skill-bar l65"></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="xp">
+  <div class="section-head reveal">
+    <span class="num">// 03</span>
+    <h2>XP_LOG</h2>
+    <span class="tag">questline.log</span>
+  </div>
+  <div class="timeline">
+    <div class="tl-item reveal">
+      <div class="tl-meta">SEP 2025 — MAR 2026 • COLOMBO, SL</div>
+      <h3>Trainee Game Developer</h3>
+      <div class="org">Arimac Lanka Pvt. Ltd. — IMI Games Division</div>
+      <ul>
+        <li>Developed <b>7+ Unity projects</b> spanning 2D gameplay, AR, multiplayer networking, and cloud integration — under the mentorship of Senior Game Developer Mr. Hasitha Jagoda.</li>
+        <li>Implemented the <b>Minimax algorithm</b> for an unbeatable Tic-Tac-Toe AI with recursive decision-tree evaluation across every reachable game state.</li>
+        <li>Built a real-time multiplayer Tic-Tac-Toe with <b>Photon PUN2</b> — handling turn synchronisation, RPC-based state updates, and Photon room management.</li>
+        <li>Engineered an <b>AR shooting / ghost-hunting game</b> with object placement, projectile hit detection, world-space health bars, and object pooling that eliminated runtime instantiation overhead.</li>
+        <li>Applied the <b>A* pathfinding algorithm</b> and Unity NavMesh to build enemy chasing behaviour with smooth interpolation and obstacle avoidance.</li>
+        <li>Integrated <b>Google Sign-In, Facebook Login, Firebase/Firestore, and OneSignal</b> push — resolving manifest merge conflicts and Gradle dependency issues along the way.</li>
+        <li>Built a Unity <b>weather app</b> consuming the OpenWeather REST API via UnityWebRequest coroutines, with sliced sprite-sheet icons and a dynamic day/night theme.</li>
+        <li>Adopted a <b>self-directed learning workflow</b> — independently researching SDKs, documentation, and algorithms to deliver each project end-to-end.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS / LEVEL SELECT -->
+<section id="levels">
+  <div class="section-head reveal">
+    <span class="num">// 04</span>
+    <h2>LEVEL_SELECT</h2>
+    <span class="tag">projects.bin</span>
+  </div>
+  <div class="level-grid">
+
+    <!-- AR Ghost -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 01 <span class="badge">★ FEATURED</span></div>
+      <div class="lvl-art has-video" data-video="videos/ar-ghost.mp4" data-title="AR Ghost Hunting Game" data-stack="Unity,C#,AR Foundation,Mobile,Object Pooling">
+        <span class="video-badge">REC</span>
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke="#00f0ff" stroke-width="1.5">
+          <path d="M40 80 Q40 50 70 50 Q100 50 100 80 L100 100 L90 95 L80 100 L70 95 L60 100 L50 95 L40 100 Z" fill="rgba(0,240,255,.1)"/>
+          <circle cx="60" cy="65" r="3" fill="#ff2bd6"/>
+          <circle cx="80" cy="65" r="3" fill="#ff2bd6"/>
+          <path d="M120 30 L160 30 L160 70 L120 70 Z M125 40 L140 55 M155 40 L140 55" stroke="#ff2bd6"/>
+          <text x="100" y="115" fill="#b6ff3c" font-family="VT323" font-size="10" text-anchor="middle">AR.MODE [ ACTIVE ]</text>
+        </svg>
+        <div class="play-overlay"><div class="play-btn"></div></div>
+      </div>
+      <h3>AR Ghost Hunting Game</h3>
+      <p>An AR mobile shooting game with object placement, projectile hit detection, world-space health-bar UI, and object pooling for bullets &amp; effects. iOS / Android safe-area support with PlayerPrefs progress saving.</p>
+      <div class="lvl-tags"><span>Unity</span><span>C#</span><span>AR Foundation</span><span>Mobile</span><span>Object Pooling</span></div>
+      <div class="lvl-foot">
+        <span class="year">2026</span>
+        <a href="https://github.com/joyjojeevan/AR_Shooting_Ghost" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+    <!-- Tic Tac Toe -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 02 <span class="badge">★ AI</span></div>
+      <div class="lvl-art has-video" data-video="videos/tic-tac-toe.mp4" data-title="Tic-Tac-Toe: AI &amp; Multiplayer" data-stack="Unity,C#,Minimax,Photon PUN2,RPC">
+        <span class="video-badge">REC</span>
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke="#00f0ff" stroke-width="2">
+          <line x1="70" y1="20" x2="70" y2="100"/>
+          <line x1="110" y1="20" x2="110" y2="100"/>
+          <line x1="50" y1="40" x2="130" y2="40"/>
+          <line x1="50" y1="80" x2="130" y2="80"/>
+          <text x="60" y="35" fill="#ff2bd6" font-family="Press Start 2P" font-size="14">X</text>
+          <circle cx="90" cy="60" r="8" stroke="#b6ff3c" stroke-width="2.5"/>
+          <text x="120" y="75" fill="#ff2bd6" font-family="Press Start 2P" font-size="14">X</text>
+          <text x="150" y="60" fill="#b6ff3c" font-family="VT323" font-size="14">AI</text>
+          <text x="150" y="78" fill="#00f0ff" font-family="VT323" font-size="14">+PVP</text>
+        </svg>
+        <div class="play-overlay"><div class="play-btn"></div></div>
+      </div>
+      <h3>Tic-Tac-Toe: AI &amp; Multiplayer</h3>
+      <p>Two editions — an unbeatable AI opponent powered by the Minimax algorithm with full game-state evaluation, and a separate networked version using Photon PUN2 with RPC turn sync, room creation, and shared board state.</p>
+      <div class="lvl-tags"><span>Unity</span><span>C#</span><span>Minimax</span><span>Photon PUN2</span><span>RPC</span></div>
+      <div class="lvl-foot">
+        <span class="year">2025–2026</span>
+        <a href="https://github.com/joyjojeevan/TIC-TOK-TOS" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+    <!-- Weather -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 03 <span class="badge">★ API</span></div>
+      <div class="lvl-art has-video" data-video="videos/weather.mp4" data-title="Unity Weather App" data-stack="Unity,C#,REST API,JSON,UI">
+        <span class="video-badge">REC</span>
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke="#00f0ff" stroke-width="1.5">
+          <circle cx="70" cy="50" r="14" fill="rgba(255,184,0,.2)" stroke="#ffb800"/>
+          <path d="M90 60 Q110 50 125 60 Q140 55 145 70 Q145 80 130 80 L90 80 Q80 80 80 70 Q80 60 90 60 Z" fill="rgba(0,240,255,.15)" stroke="#00f0ff"/>
+          <line x1="95" y1="90" x2="95" y2="100" stroke="#00f0ff" stroke-width="1"/>
+          <line x1="110" y1="90" x2="110" y2="100" stroke="#00f0ff" stroke-width="1"/>
+          <line x1="125" y1="90" x2="125" y2="100" stroke="#00f0ff" stroke-width="1"/>
+          <text x="100" y="115" fill="#b6ff3c" font-family="VT323" font-size="10" text-anchor="middle">28°C // CLEAR</text>
+        </svg>
+        <div class="play-overlay"><div class="play-btn"></div></div>
+      </div>
+      <h3>Unity Weather App</h3>
+      <p>Consumed the OpenWeather API via UnityWebRequest coroutines, parsed nested JSON into dynamic UI cards. Features sliced sprite-sheet icons, a dynamic day/night theme, and a scrollable multi-day forecast panel.</p>
+      <div class="lvl-tags"><span>Unity</span><span>C#</span><span>REST API</span><span>JSON</span><span>UI</span></div>
+      <div class="lvl-foot">
+        <span class="year">2025</span>
+        <a href="https://github.com/joyjojeevan/Whether-App" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+    <!-- Pathfinding Visualizer -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 04 <span class="badge">★ ALGO</span></div>
+      <div class="lvl-art has-video" data-video="videos/pathfinding.mp4" data-title="Pathfinding Visualizer" data-stack="A*,BFS,Grid,Algorithms,Visualization">
+        <span class="video-badge">REC</span>
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke-width="1">
+          <!-- grid cells -->
+          <g stroke="rgba(0,240,255,.2)" fill="rgba(255,255,255,.04)">
+            <rect x="40" y="20" width="10" height="10"/><rect x="52" y="20" width="10" height="10"/><rect x="64" y="20" width="10" height="10"/><rect x="76" y="20" width="10" height="10"/><rect x="88" y="20" width="10" height="10"/><rect x="100" y="20" width="10" height="10"/><rect x="112" y="20" width="10" height="10"/><rect x="124" y="20" width="10" height="10"/><rect x="136" y="20" width="10" height="10"/><rect x="148" y="20" width="10" height="10"/>
+            <rect x="40" y="32" width="10" height="10"/><rect x="64" y="32" width="10" height="10"/><rect x="76" y="32" width="10" height="10"/><rect x="100" y="32" width="10" height="10"/><rect x="112" y="32" width="10" height="10"/><rect x="124" y="32" width="10" height="10"/><rect x="136" y="32" width="10" height="10"/>
+            <rect x="40" y="44" width="10" height="10"/><rect x="76" y="44" width="10" height="10"/><rect x="88" y="44" width="10" height="10"/><rect x="100" y="44" width="10" height="10"/><rect x="112" y="44" width="10" height="10"/><rect x="124" y="44" width="10" height="10"/><rect x="136" y="44" width="10" height="10"/>
+            <rect x="40" y="56" width="10" height="10"/><rect x="76" y="56" width="10" height="10"/><rect x="100" y="56" width="10" height="10"/><rect x="112" y="56" width="10" height="10"/><rect x="124" y="56" width="10" height="10"/><rect x="136" y="56" width="10" height="10"/>
+            <rect x="40" y="68" width="10" height="10"/><rect x="76" y="68" width="10" height="10"/><rect x="100" y="68" width="10" height="10"/><rect x="112" y="68" width="10" height="10"/><rect x="124" y="68" width="10" height="10"/><rect x="136" y="68" width="10" height="10"/>
+            <rect x="40" y="80" width="10" height="10"/><rect x="100" y="80" width="10" height="10"/><rect x="112" y="80" width="10" height="10"/><rect x="124" y="80" width="10" height="10"/><rect x="136" y="80" width="10" height="10"/>
+            <rect x="40" y="92" width="10" height="10"/><rect x="52" y="92" width="10" height="10"/><rect x="64" y="92" width="10" height="10"/><rect x="76" y="92" width="10" height="10"/><rect x="88" y="92" width="10" height="10"/><rect x="100" y="92" width="10" height="10"/><rect x="112" y="92" width="10" height="10"/><rect x="124" y="92" width="10" height="10"/><rect x="136" y="92" width="10" height="10"/><rect x="148" y="92" width="10" height="10"/>
+          </g>
+          <!-- explored (yellow) -->
+          <g fill="#ffb800" opacity=".7">
+            <rect x="52" y="32" width="10" height="10"/><rect x="64" y="44" width="10" height="10"/><rect x="52" y="44" width="10" height="10"/><rect x="64" y="56" width="10" height="10"/><rect x="64" y="68" width="10" height="10"/><rect x="64" y="80" width="10" height="10"/><rect x="76" y="80" width="10" height="10"/><rect x="88" y="80" width="10" height="10"/>
+          </g>
+          <!-- walls (cyan stroke filled) -->
+          <g fill="#0a0c14" stroke="#00f0ff">
+            <rect x="88" y="32" width="10" height="10"/><rect x="52" y="56" width="10" height="10"/><rect x="52" y="68" width="10" height="10"/><rect x="88" y="56" width="10" height="10"/><rect x="88" y="68" width="10" height="10"/>
+          </g>
+          <!-- path (magenta) -->
+          <polyline points="55,37 67,37 67,49 67,61 67,73 67,85 79,85 91,85 91,73" stroke="#ff2bd6" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- start (lime) -->
+          <rect x="52" y="32" width="10" height="10" fill="#b6ff3c"/>
+          <!-- goal (red) -->
+          <rect x="88" y="68" width="10" height="10" fill="#ff3b5c"/>
+          <text x="100" y="115" fill="#b6ff3c" font-family="VT323" font-size="10" text-anchor="middle">PATH.FOUND // 12 STEPS</text>
+        </svg>
+        <div class="play-overlay"><div class="play-btn"></div></div>
+      </div>
+      <h3>Pathfinding Visualizer</h3>
+      <p>An interactive grid-based visualizer built to <em>understand how pathfinding algorithms actually search</em> — placing walls, picking start/goal points, and watching A* explore the space and draw the shortest path step by step.</p>
+      <div class="lvl-tags"><span>A*</span><span>BFS</span><span>Grid</span><span>Algorithms</span><span>Learning</span></div>
+      <div class="lvl-foot">
+        <span class="year">2025</span>
+        <a href="https://github.com/joyjojeevan/FindPath" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+
+    <!-- TechTrove -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 05 <span class="badge">TEAM</span></div>
+      <div class="lvl-art">
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke="#00f0ff" stroke-width="1.5">
+          <path d="M50 40 L70 40 L80 80 L150 80 L160 50 L75 50" stroke="#00f0ff" fill="none"/>
+          <circle cx="90" cy="95" r="6" stroke="#ff2bd6" fill="rgba(255,43,214,.2)"/>
+          <circle cx="140" cy="95" r="6" stroke="#ff2bd6" fill="rgba(255,43,214,.2)"/>
+          <rect x="90" y="25" width="14" height="14" stroke="#b6ff3c" fill="rgba(182,255,60,.1)"/>
+          <rect x="115" y="25" width="14" height="14" stroke="#b6ff3c" fill="rgba(182,255,60,.1)"/>
+          <text x="100" y="115" fill="#ffb800" font-family="VT323" font-size="10" text-anchor="middle">ADD TO CART</text>
+        </svg>
+      </div>
+      <h3>TechTrove — Mobile Accessories Shop</h3>
+      <p>A full-stack e-commerce site with product browsing, category filtering, and a PHP-backed cart and order flow. Group project.</p>
+      <div class="lvl-tags"><span>HTML</span><span>CSS</span><span>JS</span><span>PHP</span><span>Team</span></div>
+      <div class="lvl-foot">
+        <span class="year">DEC 2024 — FEB 2025</span>
+        <a href="https://github.com/mobile-accessories-e-commerce/TechTrove" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+    <!-- Fuel -->
+    <div class="level-card reveal">
+      <div class="lvl-no">LEVEL 06 <span class="badge">TEAM</span></div>
+      <div class="lvl-art">
+        <div class="scan"></div>
+        <svg viewBox="0 0 200 120" fill="none" stroke="#00f0ff" stroke-width="1.5">
+          <rect x="60" y="40" width="40" height="60" stroke="#00f0ff" fill="rgba(0,240,255,.05)"/>
+          <rect x="105" y="55" width="35" height="20" stroke="#ff2bd6"/>
+          <path d="M100 50 L110 50 L110 60 L100 60" stroke="#ffb800"/>
+          <circle cx="80" cy="100" r="5" stroke="#b6ff3c"/>
+          <rect x="65" y="48" width="30" height="20" stroke="#b6ff3c" fill="rgba(182,255,60,.08)"/>
+          <text x="80" y="62" fill="#b6ff3c" font-family="VT323" font-size="10" text-anchor="middle">98%</text>
+          <text x="155" y="68" fill="#00f0ff" font-family="VT323" font-size="11" text-anchor="middle">SYNC</text>
+        </svg>
+      </div>
+      <h3>Fuel Management System</h3>
+      <p>Web + mobile fuel-distribution tracker with a React Native client and a shared Spring Boot REST backend. Group project.</p>
+      <div class="lvl-tags"><span>React</span><span>React Native</span><span>Spring Boot</span><span>Team</span></div>
+      <div class="lvl-foot">
+        <span class="year">AUG — DEC 2024</span>
+        <a href="https://github.com/joyjojeevan/fuel-management-system" target="_blank" rel="noopener" class="repo-link" onclick="event.stopPropagation()">⌬ REPO</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <div class="section-head reveal">
+    <span class="num">// 05</span>
+    <h2>ACHIEVEMENTS</h2>
+    <span class="tag">trophies.dat</span>
+  </div>
+  <div class="ach-grid">
+    <div class="ach reveal">
+      <div class="ach-icon"><span>★</span></div>
+      <div class="ach-body">
+        <h4>INDUSTRY VETERAN</h4>
+        <p>Completed a competitive 6-month industrial internship at Arimac Lanka (IMI Games) — one of Sri Lanka's leading digital innovation companies.</p>
+      </div>
+    </div>
+    <div class="ach reveal">
+      <div class="ach-icon"><span>7+</span></div>
+      <div class="ach-body">
+        <h4>PROLIFIC SHIPPER</h4>
+        <p>Delivered 7+ independent Unity projects across 2D, AR, AI, multiplayer, and cloud domains within a single internship.</p>
+      </div>
+    </div>
+    <div class="ach reveal">
+      <div class="ach-icon"><span>∆</span></div>
+      <div class="ach-body">
+        <h4>ALGORITHM ARCHITECT</h4>
+        <p>Implemented Minimax (game AI) and A* (pathfinding) from scratch — both integrated into working Unity games.</p>
+      </div>
+    </div>
+    <div class="ach reveal">
+      <div class="ach-icon"><span>⚡</span></div>
+      <div class="ach-body">
+        <h4>OPTIMIZATION WIZARD</h4>
+        <p>Achieved measurable performance gains on AR mobile builds by introducing object pooling — eliminating runtime instantiation overhead.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="edu">
+  <div class="section-head reveal">
+    <span class="num">// 06</span>
+    <h2>EDU_LOG</h2>
+    <span class="tag">credentials.sys</span>
+  </div>
+  <div class="edu-grid">
+    <div class="edu-card reveal">
+      <div class="yr">2023 — PRESENT</div>
+      <h3>University of Kelaniya</h3>
+      <div class="deg">B.Sc. (Hons.) in Software Engineering</div>
+      <div class="loc">Kelaniya, Sri Lanka</div>
+      <div class="score">▸ Current GPA: <b style="color:var(--cyan)">3.10</b></div>
+    </div>
+    <div class="edu-card reveal">
+      <div class="yr">2019 — 2021</div>
+      <h3>J/Mahajana College</h3>
+      <div class="deg">G.C.E. Advanced Level — Physical Science</div>
+      <div class="loc">Jaffna, Sri Lanka</div>
+      <div class="score">▸ Z-Score: <b style="color:var(--cyan)">1.6868</b></div>
+    </div>
+  </div>
+
+  <div style="margin-top:40px" class="reveal">
+    <div style="font-family:var(--font-pixel);font-size:10px;color:var(--magenta);margin-bottom:14px;letter-spacing:.1em">▸ RELEVANT COURSEWORK</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <span class="course-tag">OOP</span>
+      <span class="course-tag">Data Structures &amp; Algorithms</span>
+      <span class="course-tag">Software Engineering Principles</span>
+      <span class="course-tag">Database Management</span>
+      <span class="course-tag">Operating Systems</span>
+      <span class="course-tag">Computer Networks</span>
+      <span class="course-tag">Web Development</span>
+      <span class="course-tag">Mobile App Development</span>
+      <span class="course-tag">Discrete Mathematics</span>
+      <span class="course-tag">Linear Algebra</span>
+      <span class="course-tag">Probability &amp; Statistics</span>
+    </div>
+  </div>
+</section>
+
+<style>
+.course-tag{
+  font-family:var(--font-mono);font-size:11px;color:var(--cyan);
+  padding:6px 12px;border:1px solid rgba(0,240,255,.3);
+  background:rgba(0,240,255,.04);letter-spacing:.05em;
+  transition:all .2s;
+}
+.course-tag:hover{border-color:var(--magenta);color:var(--magenta);background:rgba(255,43,214,.06)}
+</style>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-wrap reveal">
+    <h2>READY PLAYER ONE<span class="blink-cursor"></span></h2>
+    <p>&gt; insert_coin_to_continue</p>
+    <div class="contact-links">
+      <a href="mailto:p.jojeevan@gmail.com" class="btn">✉ EMAIL</a>
+      <a href="https://github.com/joyjojeevan" target="_blank" rel="noopener" class="btn">◆ GITHUB</a>
+      <a href="https://linkedin.com/in/jojeevan" target="_blank" rel="noopener" class="btn magenta">▶ LINKEDIN</a>
+    </div>
+    <div class="contact-info">
+      <span>📍 Moratuwa, Colombo, Sri Lanka</span>
+      <span>📞 <a href="tel:+94740778227">+94 74 077 8227</a></span>
+      <span>✉ <a href="mailto:p.jojeevan@gmail.com">p.jojeevan@gmail.com</a></span>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal" id="videoModal">
+  <div class="video-modal-content">
+    <div class="video-modal-bar">
+      <div class="dots"><span id="modalCloseBtn"></span><span></span><span></span></div>
+      <span class="title" id="modalTitle">project.mp4</span>
+      <span class="live">LIVE</span>
+      <button class="video-modal-close" id="modalCloseX">[ X ] CLOSE</button>
+    </div>
+    <div class="video-modal-body">
+      <video id="modalVideo" controls playsinline loop></video>
+    </div>
+    <div class="video-modal-foot">
+      <span>▸ GAMEPLAY DEMO // ESC to close</span>
+      <div class="stack" id="modalStack"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  © 2026 JOJEEVAN.exe // BUILT WITH <span class="heart">♥</span> &amp; UNITY // ALL LEVELS UNLOCKED
+</footer>
+
+<script>
+/* ===== BOOT SEQUENCE ===== */
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('boot').classList.add('done');
+  }, 6400);
+});
+
+/* skip boot on click */
+document.getElementById('boot').addEventListener('click', () => {
+  document.getElementById('boot').classList.add('done');
+});
+
+/* ===== REVEAL ON SCROLL ===== */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('in-view');
+    }
+  });
+}, { threshold: 0.12 });
+
+document.querySelectorAll('.reveal, .skill-bar').forEach(el => io.observe(el));
+
+/* ===== CARD CURSOR LIGHT ===== */
+document.querySelectorAll('.level-card').forEach(card => {
+  card.addEventListener('mousemove', e => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+    card.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100) + '%');
+  });
+});
+
+/* ===== KONAMI EASTER EGG ===== */
+const konami = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+let kIdx = 0;
+window.addEventListener('keydown', e => {
+  if (e.key === konami[kIdx]) {
+    kIdx++;
+    if (kIdx === konami.length) {
+      document.body.style.animation = 'glitchText .2s 5';
+      const msg = document.createElement('div');
+      msg.textContent = '★ CHEAT CODE ACTIVATED — INFINITE COFFEE ★';
+      msg.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--bg-0);border:2px solid var(--lime);color:var(--lime);padding:20px 30px;font-family:var(--font-pixel);font-size:14px;z-index:9998;box-shadow:0 0 40px var(--lime)';
+      document.body.appendChild(msg);
+      setTimeout(() => msg.remove(), 3000);
+      kIdx = 0;
+    }
+  } else {
+    kIdx = 0;
+  }
+});
+
+/* ===== VIDEO MODAL ===== */
+const modal = document.getElementById('videoModal');
+const modalVideo = document.getElementById('modalVideo');
+const modalTitle = document.getElementById('modalTitle');
+const modalStack = document.getElementById('modalStack');
+
+function openVideo(src, title, stack){
+  modalVideo.src = src;
+  modalTitle.textContent = title.toLowerCase().replace(/\s|&amp;/g, '_') + '.mp4';
+  modalStack.innerHTML = stack.split(',').map(s => `<span>${s.trim()}</span>`).join('');
+  modal.classList.add('open');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => modalVideo.play().catch(()=>{}), 300);
+}
+function closeVideo(){
+  modal.classList.remove('open');
+  modalVideo.pause();
+  modalVideo.src = '';
+  document.body.style.overflow = '';
+}
+
+document.querySelectorAll('.lvl-art.has-video').forEach(art => {
+  art.addEventListener('click', () => {
+    openVideo(art.dataset.video, art.dataset.title, art.dataset.stack);
+  });
+});
+
+document.getElementById('modalCloseX').addEventListener('click', closeVideo);
+document.getElementById('modalCloseBtn').addEventListener('click', closeVideo);
+modal.addEventListener('click', e => { if (e.target === modal) closeVideo(); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeVideo(); });
+
+/* ===== SMOOTH SCROLL FOR NAV ===== */
+document.querySelectorAll('.hud-nav a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'});
+  });
+});
+</script>
+
+</body>
+</html>
